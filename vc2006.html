@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ruta en Autocaravana pel Pirineu Aragonès (des de Torelló)</title>
+    <style>
+        :root {
+            --primary: #1b4332;
+            --primary-light: #2d6a4f;
+            --accent: #52b788;
+            --bg: #f4f7f5;
+            --card-bg: #ffffff;
+            --text: #2d3748;
+            --text-muted: #6b7280;
+            --border: #e5e7eb;
+            --link: #2563eb;
+            --weather-bg: #f0f9ff;
+            --weather-border: #bae6fd;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            padding-bottom: 40px;
+        }
+
+        header {
+            background-color: var(--primary);
+            color: white;
+            padding: 2rem 1rem;
+            text-align: center;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+            color: #ffffff;
+        }
+
+        header p {
+            font-size: 1rem;
+            color: #b7e4c7;
+            max-width: 800px;
+            margin: 0 auto 1rem auto;
+        }
+
+        .badges {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .badge {
+            background-color: var(--primary-light);
+            color: #e9f5ed;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        main {
+            max-width: 900px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        h2 {
+            font-size: 1.4rem;
+            color: var(--primary);
+            margin: 1.8rem 0 1rem 0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            border-bottom: 2px solid var(--accent);
+            padding-bottom: 0.4rem;
+        }
+
+        /* Responsive Table */
+        .table-container {
+            overflow-x: auto;
+            background: var(--card-bg);
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            margin-bottom: 1.5rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.9rem;
+        }
+
+        th {
+            background-color: var(--primary-light);
+            color: white;
+            padding: 0.75rem 1rem;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f9fafb;
+        }
+
+        /* Day Card */
+        .day-card {
+            background-color: var(--card-bg);
+            border-radius: 10px;
+            padding: 1.25rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            border: 1px solid var(--border);
+        }
+
+        .day-header-flex {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .day-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .day-date-tag {
+            background-color: var(--primary-light);
+            color: white;
+            padding: 0.2rem 0.6rem;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        /* Weather Box Styling */
+        .weather-box {
+            background-color: var(--weather-bg);
+            border: 1px solid var(--weather-border);
+            border-radius: 8px;
+            padding: 0.75rem 1rem;
+            margin: 0.75rem 0 1rem 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .weather-info {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .weather-icon {
+            font-size: 1.6rem;
+        }
+
+        .weather-details {
+            font-size: 0.88rem;
+        }
+
+        .weather-temps {
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+
+        .temp-min { color: #0284c7; }
+        .temp-max { color: #e11d48; }
+
+        .btn-refresh-weather {
+            background-color: #0284c7;
+            color: white;
+            border: none;
+            padding: 0.35rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .btn-refresh-weather:hover {
+            background-color: #0369a1;
+        }
+
+        .route-banner {
+            background-color: #e8f5e9;
+            border-left: 4px solid var(--accent);
+            padding: 0.6rem 0.8rem;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        .activity-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        @media (min-width: 640px) {
+            .activity-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .act-box {
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 0.8rem;
+        }
+
+        .act-title {
+            font-weight: 700;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.4rem;
+            display: inline-block;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        .btt { background-color: #fef3c7; color: #92400e; }
+        .hike { background-color: #d1fae5; color: #065f46; }
+        .stay { background-color: #e0f2fe; color: #075985; }
+
+        ul {
+            padding-left: 1.2rem;
+            font-size: 0.9rem;
+        }
+
+        li {
+            margin-bottom: 0.3rem;
+        }
+
+        a {
+            color: var(--link);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        a.btn-map {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            background-color: #2563eb;
+            color: white;
+            padding: 0.3rem 0.7rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .camping-card {
+            background-color: #ffffff;
+            border-left: 6px solid #2d6a4f;
+            border-radius: 8px;
+            padding: 1.2rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .tips-card {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1.2rem;
+            margin-top: 2rem;
+        }
+
+        footer {
+            text-align: center;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 2rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🚐 Ruta en Autocaravana pel Pirineu Aragonès</h1>
+        <p>Sortida: <b>Dilluns, 10 d'Agost de 2026</b> des de Torelló | Amb Mòdul Meteorològic Dinàmic</p>
+        <div class="badges">
+            <span class="badge">📍 Torelló &rarr; Pirineu</span>
+            <span class="badge">📅 10/08/2026 - 14/08/2026</span>
+            <span class="badge">📏 Total: ~760 - 820 km</span>
+            <span class="badge" id="global-weather-status">☀️ Previsió Activa</span>
+        </div>
+    </header>
+
+    <main>
+
+        <h2>📊 Resum de la Ruta</h2>
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Dia i Data</th>
+                        <th>Tram de Ruta</th>
+                        <th>Km i Temps</th>
+                        <th>Pernocta</th>
+                        <th>Estat Temps</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><b>Dia 1</b> (10/08/2026)</td>
+                        <td>Torelló &rarr; Graus &rarr; L'Aïnsa</td>
+                        <td>230 km (~2h 50m)</td>
+                        <td><a href="https://maps.google.com/?q=Ainsa+Aragon+Spain" target="_blank" class="btn-map">📍 L'Aïnsa</a></td>
+                        <td id="table-weather-1">Carregant...</td>
+                    </tr>
+                    <tr>
+                        <td><b>Dia 2</b> (11/08/2026)</td>
+                        <td>Aínsa &rarr; Ordesa &rarr; Broto/Oto</td>
+                        <td>65 km (~1h 10m)</td>
+                        <td><a href="https://maps.google.com/?q=Camping+Oto+Broto" target="_blank" class="btn-map">⛺ Camping Oto</a></td>
+                        <td id="table-weather-2">Carregant...</td>
+                    </tr>
+                    <tr>
+                        <td><b>Dia 3</b> (12/08/2026)</td>
+                        <td>Broto &rarr; Cotefablo &rarr; Vall de Tena</td>
+                        <td>55 km (~1h 05m)</td>
+                        <td><a href="https://maps.google.com/?q=Sallent+de+Gallego+Spain" target="_blank" class="btn-map">📍 Sallent</a></td>
+                        <td id="table-weather-3">Carregant...</td>
+                    </tr>
+                    <tr>
+                        <td><b>Dia 4</b> (13/08/2026)</td>
+                        <td>Sallent &rarr; Jaca (&rarr; Torelló)</td>
+                        <td>50 km / 310 km total</td>
+                        <td><a href="https://maps.google.com/?q=Jaca+Aragon+Spain" target="_blank" class="btn-map">📍 Àrea AC Jaca</a></td>
+                        <td id="table-weather-4">Carregant...</td>
+                    </tr>
+                    <tr>
+                        <td><b>Dia 5</b> (14/08/2026)</td>
+                        <td>Jaca &rarr; Vall d'Echo &rarr; Torelló</td>
+                        <td>380 km (~4h 45m)</td>
+                        <td>Tornada Torelló</td>
+                        <td id="table-weather-5">Carregant...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div style="text-align: right; margin-bottom: 1.5rem;">
+            <button class="btn-refresh-weather" onclick="fetchAllWeather()">🔄 Actualitzar Previsió Meteorològica Ara</button>
+        </div>
+
+        <h2>🗺️ Detall de la Ruta i Temps Dia a Dia</h2>
+
+        <!-- DIA 1 -->
+        <div class="day-card" id="day-1">
+            <div class="day-header-flex">
+                <div class="day-title">Dia 1: Torelló &rarr; Graus &rarr; L'Aïnsa</div>
+                <div class="day-date-tag">📅 Dilluns, 10 d'Agost de 2026</div>
+            </div>
+
+            <!-- Weather Box -->
+            <div class="weather-box">
+                <div class="weather-info">
+                    <span class="weather-icon" id="w-icon-1">⛅</span>
+                    <div class="weather-details">
+                        <div><b>Previsió L'Aïnsa / Sobrarbe:</b> <span id="w-desc-1">Carregant dades...</span></div>
+                        <div class="weather-temps">Mín: <span class="temp-min" id="w-min-1">--°C</span> | Màx: <span class="temp-max" id="w-max-1">--°C</span></div>
+                    </div>
+                </div>
+                <small id="w-status-1" style="color: var(--text-muted); font-size: 0.75rem;">Actualitzat en línia</small>
+            </div>
+
+            <div class="route-banner">
+                🚗 <b>Tram en AC:</b> Torelló &rarr; C-25 &rarr; Lleida &rarr; A-22 Barbastro &rarr; N-123 Graus &rarr; A-138 L'Aïnsa.<br>
+                📏 <b>Distància i temps:</b> 230 km | ~2 h 50 min.
+            </div>
+            <div class="activity-grid">
+                <div class="act-box">
+                    <span class="act-title btt">🚲 BTT Zona Zero</span>
+                    <ul>
+                        <li><b>Ruta ZZ-001 (Pumariello):</b> 15 km, 400m+ (Iniciació/Margues).</li>
+                        <li><b>Ruta ZL-003:</b> Tram flufial Aínsa - Boltaña.</li>
+                    </ul>
+                </div>
+                <div class="act-box">
+                    <span class="act-title hike">🥾 Senderisme & Cultural</span>
+                    <ul>
+                        <li>Aturada a <a href="https://maps.google.com/?q=Graus+Aragon+Spain" target="_blank">Graus</a> (Plaça Major i barri de la Peña).</li>
+                        <li>Visita al castell i barri medieval de <a href="https://maps.google.com/?q=Ainsa+Aragon+Spain" target="_blank">L'Aïnsa</a>.</li>
+                    </ul>
+                </div>
+            </div>
+            <div>
+                <span class="act-title stay">📍 Pernocta</span>
+                <p style="font-size: 0.9rem;">Pàrquing habilitat d'Autocaravanes de L'Aïnsa o àrea de Graus.</p>
+            </div>
+        </div>
+
+        <!-- DIA 2 -->
+        <div class="day-card" id="day-2">
+            <div class="day-header-flex">
+                <div class="day-title">Dia 2: L'Aïnsa &rarr; Parc Nacional d'Ordesa &rarr; Broto / Oto</div>
+                <div class="day-date-tag">📅 Dimarts, 11 d'Agost de 2026</div>
+            </div>
+
+            <div class="weather-box">
+                <div class="weather-info">
+                    <span class="weather-icon" id="w-icon-2">🌤️</span>
+                    <div class="weather-details">
+                        <div><b>Previsió Torla / Ordesa / Broto:</b> <span id="w-desc-2">Carregant dades...</span></div>
+                        <div class="weather-temps">Mín: <span class="temp-min" id="w-min-2">--°C</span> | Màx: <span class="temp-max" id="w-max-2">--°C</span></div>
+                    </div>
+                </div>
+                <small id="w-status-2" style="color: var(--text-muted); font-size: 0.75rem;">Actualitzat en línia</small>
+            </div>
+
+            <div class="route-banner">
+                🚗 <b>Tram en AC:</b> L'Aïnsa &rarr; N-260 Boltaña &rarr; Fiscal &rarr; Torla-Ordesa &rarr; Broto / Oto.<br>
+                📏 <b>Distància i temps:</b> 65 km | ~1 h 10 min.
+            </div>
+            <div class="activity-grid">
+                <div class="act-box">
+                    <span class="act-title btt">🚲 BTT Vall de Broto</span>
+                    <ul>
+                        <li><b>Broto - Chate - Sarvisé:</b> Pista panoràmica molt assequible.</li>
+                        <li><b>Pueyos de Ballibierna:</b> Circular tècnica per la zona.</li>
+                    </ul>
+                </div>
+                <div class="act-box">
+                    <span class="act-title hike">🥾 Senderisme</span>
+                    <ul>
+                        <li><b><a href="https://maps.google.com/?q=Parque+Nacional+de+Ordesa+y+Monte+Perdido" target="_blank">Ordesa</a>:</b> Pradera &rarr; Cascades del Estrecho / Cola de Caballo (17 km).</li>
+                        <li>Cascada del Sorrosal a Broto.</li>
+                    </ul>
+                </div>
+            </div>
+            <div>
+                <span class="act-title stay">📍 Pernocta</span>
+                <p style="font-size: 0.9rem;"><b>Recomanat:</b> <a href="https://maps.google.com/?q=Camping+Oto+Broto" target="_blank">Camping Oto</a> (Tots els serveis AC). <b>Gratuït:</b> Àrea AC de Fiscal.</p>
+            </div>
+        </div>
+
+        <!-- DIA 3 -->
+        <div class="day-card" id="day-3">
+            <div class="day-header-flex">
+                <div class="day-title">Dia 3: Broto &rarr; Cotefablo &rarr; Vall de Tena (Panticosa / Sallent)</div>
+                <div class="day-date-tag">📅 Dimecres, 12 d'Agost de 2026</div>
+            </div>
+
+            <div class="weather-box">
+                <div class="weather-info">
+                    <span class="weather-icon" id="w-icon-3">⛰️</span>
+                    <div class="weather-details">
+                        <div><b>Previsió Vall de Tena (Sallent / Panticosa):</b> <span id="w-desc-3">Carregant dades...</span></div>
+                        <div class="weather-temps">Mín: <span class="temp-min" id="w-min-3">--°C</span> | Màx: <span class="temp-max" id="w-max-3">--°C</span></div>
+                    </div>
+                </div>
+                <small id="w-status-3" style="color: var(--text-muted); font-size: 0.75rem;">Actualitzat en línia</small>
+            </div>
+
+            <div class="route-banner">
+                🚗 <b>Tram en AC:</b> Broto &rarr; N-260 Port de Cotefablo &rarr; Biescas &rarr; A-136 Sallent de Gállego / Panticosa.<br>
+                📏 <b>Distància i temps:</b> 55 km | ~1 h 05 min.
+            </div>
+            <div class="activity-grid">
+                <div class="act-box">
+                    <span class="act-title btt">🚲 BTT Alto Gállego</span>
+                    <ul>
+                        <li><b>Ruta R3 La Partacua / Piedrafita:</b> 26 km sota Peña Telera.</li>
+                        <li><b>Ruta R1 La Sarra:</b> 9.5 km vorejant el pantà.</li>
+                    </ul>
+                </div>
+                <div class="act-box">
+                    <span class="act-title hike">🥾 Senderisme</span>
+                    <ul>
+                        <li>Excursió a l'<b>Ibón de Piedrafita</b> i Arc Natural.</li>
+                        <li><b>Passarel·les de Panticosa</b> sobre el riu Caldarés.</li>
+                    </ul>
+                </div>
+            </div>
+            <div>
+                <span class="act-title stay">📍 Pernocta</span>
+                <p style="font-size: 0.9rem;">Pàrquings municipals de Sallent de Gállego, Panticosa o àrea AC de Sabiñánigo.</p>
+            </div>
+        </div>
+
+        <!-- DIA 4 -->
+        <div class="day-card" id="day-4">
+            <div class="day-header-flex">
+                <div class="day-title">Dia 4: Vall de Tena &rarr; Jaca (&rarr; opció de tornada)</div>
+                <div class="day-date-tag">📅 Dijous, 13 d'Agost de 2026</div>
+            </div>
+
+            <div class="weather-box">
+                <div class="weather-info">
+                    <span class="weather-icon" id="w-icon-4">☀️</span>
+                    <div class="weather-details">
+                        <div><b>Previsió Jaca / Jacetània:</b> <span id="w-desc-4">Carregant dades...</span></div>
+                        <div class="weather-temps">Mín: <span class="temp-min" id="w-min-4">--°C</span> | Màx: <span class="temp-max" id="w-max-4">--°C</span></div>
+                    </div>
+                </div>
+                <small id="w-status-4" style="color: var(--text-muted); font-size: 0.75rem;">Actualitzat en línia</small>
+            </div>
+
+            <div class="route-banner">
+                🚗 <b>Tram en AC:</b> Sallent &rarr; Biescas &rarr; N-330 Jaca. (Si tornada final: Jaca &rarr; A-22 &rarr; C-25 Torelló).<br>
+                📏 <b>Distància i temps:</b> 50 km fins a Jaca (45 min). <i>Tornada Jaca-Torelló: 260 km (2h 50m).</i>
+            </div>
+            <div class="activity-grid">
+                <div class="act-box">
+                    <span class="act-title btt">🚲 BTT Jacetània</span>
+                    <ul>
+                        <li><b>Fuerte Rapitán / Pinar de Jaca:</b> Pistes ràpides i senders.</li>
+                        <li>Vía Verde del Gállego.</li>
+                    </ul>
+                </div>
+                <div class="act-box">
+                    <span class="act-title hike">🥾 Senderisme & Cultura</span>
+                    <ul>
+                        <li><b>Monte Oroel:</b> Pujada al cim icònic (1.769 m, 600m+).</li>
+                        <li>Ibones de Anayet o visita a la Ciutadella de Jaca.</li>
+                    </ul>
+                </div>
+            </div>
+            <div>
+                <span class="act-title stay">📍 Pernocta</span>
+                <p style="font-size: 0.9rem;"><a href="https://maps.google.com/?q=Jaca+Aragon+Spain" target="_blank">Àrea d'Autocaravanes de Jaca (Membrilleras)</a>: Gratuïta amb serveis complets.</p>
+            </div>
+        </div>
+
+        <!-- DIA 5 -->
+        <div class="day-card" id="day-5">
+            <div class="day-header-flex">
+                <div class="day-title">Dia 5: Jaca &rarr; Valls Occidentals (Echo/Ansó) &rarr; Torelló</div>
+                <div class="day-date-tag">📅 Divendres, 14 d'Agost de 2026</div>
+            </div>
+
+            <div class="weather-box">
+                <div class="weather-info">
+                    <span class="weather-icon" id="w-icon-5">🌲</span>
+                    <div class="weather-details">
+                        <div><b>Previsió Vall d'Echo / Selva de Oza:</b> <span id="w-desc-5">Carregant dades...</span></div>
+                        <div class="weather-temps">Mín: <span class="temp-min" id="w-min-5">--°C</span> | Màx: <span class="temp-max" id="w-max-5">--°C</span></div>
+                    </div>
+                </div>
+                <small id="w-status-5" style="color: var(--text-muted); font-size: 0.75rem;">Actualitzat en línia</small>
+            </div>
+
+            <div class="route-banner">
+                🚗 <b>Tram en AC:</b> Jaca &rarr; Puente la Reina &rarr; Vall d'Echo/Ansó &rarr; Torelló (A-21/A-22/C-25).<br>
+                📏 <b>Distància i temps:</b> 380 km total | ~4 h 45 min de conducció total.
+            </div>
+            <div class="activity-grid">
+                <div class="act-box">
+                    <span class="act-title btt">🚲 BTT Vall d'Echo</span>
+                    <ul>
+                        <li><b>Boca del Infierno & Selva de Oza:</b> Pista d'alta muntanya.</li>
+                    </ul>
+                </div>
+                <div class="act-box">
+                    <span class="act-title hike">🥾 Senderisme</span>
+                    <ul>
+                        <li><b>Aguas Tuertas:</b> Vall glacial inoblidable (2 h anada i tornada).</li>
+                        <li><b>Bosque de Gamueta (Ansó):</b> Fageda de gran valor.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="tips-card">
+            <h3>💡 Com Funciona l'Actualització Meteorològica?</h3>
+            <ul>
+                <li><b>Actualització Automàtica en Línia:</b> Aquest document es connecta automàticament al servei meteorològic públic <i>Open-Meteo</i> cada cop que l'obris amb connexió a internet.</li>
+                <li><b>Previsió per Coordenades Exactes:</b> S'obtenen les dades de temperatura (Mín/Màx) i estat del temps per a les coordenades específiques de cada parada (L'Aïnsa, Ordesa/Broto, Panticosa, Jaca i Vall d'Echo).</li>
+                <li><b>Si falten molts dies (>14 dies):</b> El sistema mostra la mitjana/climatologia estival de la zona (~14°C a 28°C segons l'altitud) i s'actualitzarà automàticament a la previsió exacta a mesura que s'apropi la data del 10 d'agost de 2026.</li>
+            </ul>
+        </div>
+
+        <footer>
+            Guia de Ruta en Autocaravana des de Torelló (10/08/2026) | Amb mòdul de temps en directe
+        </footer>
+
+    </main>
+
+    <!-- Script JS per actualitzar el temps dinàmicament -->
+    <script>
+        // Coordenades exactes de cada destí de la ruta
+        const routeLocations = [
+            { day: 1, name: "L'Aïnsa", lat: 42.417, lon: 0.138, date: "2026-08-10" },
+            { day: 2, name: "Broto/Ordesa", lat: 42.603, lon: -0.122, date: "2026-08-11" },
+            { day: 3, name: "Sallent/Panticosa", lat: 42.771, lon: -0.334, date: "2026-08-12" },
+            { day: 4, name: "Jaca", lat: 42.568, lon: -0.549, date: "2026-08-13" },
+            { day: 5, name: "Vall d'Echo", lat: 42.774, lon: -0.722, date: "2026-08-14" }
+        ];
+
+        // Mapeig de codis de temps WMO a text i icona en català
+        function getWMOTranslation(code) {
+            if (code === 0) return { desc: "Cel Clar / Sol", icon: "☀️" };
+            if (code >= 1 && code <= 3) return { desc: "Parcialment Núvol", icon: "⛅" };
+            if (code === 45 || code === 48) return { desc: "Boira a les valls", icon: "🌫️" };
+            if (code >= 51 && code <= 67) return { desc: "Pluja o Llovizna", icon: "🌧️" };
+            if (code >= 80 && code <= 82) return { desc: "Xàfecs de muntanya", icon: "🌦️" };
+            if (code >= 95) return { desc: "Furtiva Tempesta", icon: "⛈️" };
+            return { desc: "Temps Variable d'Estiu", icon: "🌤️" };
+        }
+
+        async function fetchWeatherForLocation(loc) {
+            const statusEl = document.getElementById(`w-status-${loc.day}`);
+            const descEl = document.getElementById(`w-desc-${loc.day}`);
+            const minEl = document.getElementById(`w-min-${loc.day}`);
+            const maxEl = document.getElementById(`w-max-${loc.day}`);
+            const iconEl = document.getElementById(`w-icon-${loc.day}`);
+            const tableWeatherEl = document.getElementById(`table-weather-${loc.day}`);
+
+            try {
+                // Consulta API Open-Meteo
+                const url = `https://api.open-meteo.com/v1/forecast?latitude=${loc.lat}&longitude=${loc.lon}&daily=weathercode,temperature_2m_max,temperature_2m_min&timezone=Europe%2FMadrid`;
+                const response = await fetch(url);
+                const data = await response.json();
+
+                if (data && data.daily) {
+                    // Comprovem si tenim previsió per a la data concreta
+                    const dateIndex = data.daily.time.indexOf(loc.date);
+                    
+                    if (dateIndex !== -1) {
+                        // Tenim previsió exacta en el rang de dies de l'API
+                        const minTemp = Math.round(data.daily.temperature_2m_min[dateIndex]);
+                        const maxTemp = Math.round(data.daily.temperature_2m_max[dateIndex]);
+                        const wCode = data.daily.weathercode[dateIndex];
+                        const weatherInfo = getWMOTranslation(wCode);
+
+                        descEl.innerText = weatherInfo.desc;
+                        minEl.innerText = `${minTemp}°C`;
+                        maxEl.innerText = `${maxTemp}°C`;
+                        iconEl.innerText = weatherInfo.icon;
+                        statusEl.innerText = "Previsió en directe";
+                        tableWeatherEl.innerHTML = `${weatherInfo.icon} ${minTemp}° / ${maxTemp}°C`;
+                    } else {
+                        // Si la data queda massa llunyana (>14 dies), mostrem la climatologia estival de muntanya mitjana
+                        // ajustada per altitud
+                        let altMin = loc.day >= 2 && loc.day <= 3 ? 12 : 15;
+                        let altMax = loc.day >= 2 && loc.day <= 3 ? 24 : 28;
+
+                        descEl.innerText = "Mitjana d'Estiu / Temps Càlid de Muntanya";
+                        minEl.innerText = `~${altMin}°C`;
+                        maxEl.innerText = `~${altMax}°C`;
+                        iconEl.innerText = "🌤️";
+                        statusEl.innerText = "Estimació estival (S'actualitzarà 10 dies abans)";
+                        tableWeatherEl.innerHTML = `🌤️ ~${altMin}° / ~${altMax}°C`;
+                    }
+                }
+            } catch (error) {
+                console.error("Error carregant el temps:", error);
+                descEl.innerText = "Connexió requerida per actualitzar";
+                statusEl.innerText = "Sense connexió";
+                tableWeatherEl.innerText = "Pendent de xarxa";
+            }
+        }
+
+        function fetchAllWeather() {
+            routeLocations.forEach(loc => fetchWeatherForLocation(loc));
+        }
+
+        // Carregar el temps al carregar la pàgina
+        document.addEventListener("DOMContentLoaded", fetchAllWeather);
+    </script>
+</body>
+</html>
+"""
+
+html_weather_filename = "ruta_pirineu_autocaravana_temps.html"
+
+with open(html_weather_filename, "w", encoding="utf-8") as f:
+    f.write(web_html_weather_content)
+
+print(f"Fitxer HTML amb Temps Dinàmic generat correctament: {html_weather_filename}")
